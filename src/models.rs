@@ -4,7 +4,7 @@ use serde::Deserialize;
 pub struct IpInfo {
     pub ip: String,
     #[serde(rename = "country_code")]
-    pub country_code: String,
+    pub country_code: Option<String>,
     #[serde(rename = "continent_code")]
     pub continent_code: Option<String>,
     pub isp: Option<String>,

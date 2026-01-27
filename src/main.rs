@@ -35,9 +35,8 @@ fn get_country_name(country_code: &str) -> String {
 }
 
 fn print_ip_info(ip_info: &IpInfo, flags: &HashMap<&str, &str>) {
-    let country_code = ip_info.country_code.as_str();
+    let country_code = ip_info.country_code.as_deref().unwrap_or("unknown");
     let flag = flags.get(country_code).map(|s| s.trim()).unwrap_or("");
-
     let flag_lines: Vec<&str> = flag.lines().collect();
     let flag_height = flag_lines.len();
 
@@ -74,9 +73,16 @@ fn print_ip_info(ip_info: &IpInfo, flags: &HashMap<&str, &str>) {
         format!("Longitude: {}", lon),
     ];
 
-    let link = format!("https://osm.org/search?query={}%2C{}", lat, lon);
+    let link = if lat != "unknown" && lon != "unknown" {
+        format!("https://osm.org/search?query={}%2C{}", lat, lon)
+    } else {
+        String::new()
+    };
 
-    let total_lines = std::cmp::max(flag_height, info_lines.len() + 1);
+    let total_lines = std::cmp::max(
+        flag_height,
+        info_lines.len() + if link.is_empty() { 0 } else { 1 },
+    );
 
     print!("\n");
     for i in 0..total_lines {
@@ -86,11 +92,12 @@ fn print_ip_info(ip_info: &IpInfo, flags: &HashMap<&str, &str>) {
 
         if i < info_lines.len() {
             print!("    {}", info_lines[i]);
-        } else if i == info_lines.len() {
+        } else if i == info_lines.len() && !link.is_empty() {
             print!("    {}", link);
         }
         print!("\n");
     }
+    print!("\n");
 }
 
 fn main() -> Result<()> {
